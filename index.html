@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>カラー剤計算 | PORTO</title>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #111110;
+    --surface: #1c1b19;
+    --surface2: #252422;
+    --border: #333230;
+    --gold: #c9a84c;
+    --gold-light: #e2c97e;
+    --gold-dim: #7a6330;
+    --cream: #f0ead8;
+    --muted: #8a8474;
+    --accent: #d4956a;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--cream);
+    font-family: 'Noto Sans JP', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 48px;
+  }
+  header { text-align: center; margin-bottom: 28px; }
+  .brand { font-family:'Shippori Mincho',serif; font-size:11px; letter-spacing:6px; color:var(--gold); margin-bottom:5px; }
+  h1 { font-family:'Shippori Mincho',serif; font-size:24px; font-weight:600; letter-spacing:2px; }
+  .subtitle { font-size:11px; color:var(--muted); margin-top:5px; letter-spacing:1px; }
+  .gold-line { width:60px; height:1px; background:linear-gradient(90deg,transparent,var(--gold),transparent); margin:12px auto 0; }
+
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:24px 20px; width:100%; max-width:500px; margin-bottom:12px; }
+  .card-title { font-family:'Shippori Mincho',serif; font-size:12px; letter-spacing:3px; color:var(--gold); margin-bottom:18px; }
+
+  .tabs { display:flex; background:var(--bg); border-radius:8px; padding:4px; gap:4px; }
+  .tab { flex:1; padding:9px 2px; text-align:center; font-size:11px; letter-spacing:.3px; border-radius:6px; cursor:pointer; transition:all .2s; color:var(--muted); border:none; background:transparent; font-family:'Noto Sans JP',sans-serif; line-height:1.4; }
+  .tab.active { background:var(--surface2); color:var(--cream); border:1px solid var(--border); }
+
+  label { display:block; font-size:10px; letter-spacing:2px; color:var(--muted); margin-bottom:7px; }
+  .input-wrap { position:relative; margin-bottom:18px; }
+  input[type=number] {
+    width:100%; background:var(--bg); border:1px solid var(--border); border-radius:8px;
+    color:var(--cream); font-size:26px; font-family:'Shippori Mincho',serif;
+    padding:14px 52px 14px 18px; outline:none; transition:border-color .2s;
+    -moz-appearance:textfield;
+  }
+  input[type=number]::-webkit-outer-spin-button,
+  input[type=number]::-webkit-inner-spin-button { -webkit-appearance:none; }
+  input[type=number]:focus { border-color:var(--gold); }
+  .unit { position:absolute; right:16px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:13px; }
+
+  .ratio-label { font-size:10px; letter-spacing:2px; color:var(--muted); margin-bottom:9px; display:block; }
+  .ratios { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-bottom:10px; }
+  .ratio-btn {
+    background:var(--bg); border:1px solid var(--border); border-radius:8px;
+    color:var(--muted); padding:11px 4px; text-align:center; cursor:pointer;
+    transition:all .2s; font-family:'Shippori Mincho',serif; font-size:14px; line-height:1.3;
+  }
+  .ratio-btn small { display:block; font-size:9px; letter-spacing:1px; font-family:'Noto Sans JP',sans-serif; margin-top:1px; color:var(--muted); }
+  .ratio-btn.active { background:var(--surface2); border-color:var(--gold); color:var(--gold-light); }
+  .ratio-btn.active small { color:var(--gold-dim); }
+  .ratio-btn:hover:not(.active) { border-color:#555; color:var(--cream); }
+
+  .custom-ratio-wrap { display:none; gap:8px; align-items:center; margin-bottom:18px; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:12px 14px; }
+  .custom-ratio-wrap.show { display:flex; }
+  .custom-ratio-wrap input { width:66px; font-size:17px; padding:8px 10px; text-align:center; }
+  .custom-sep { color:var(--gold); font-size:20px; font-family:'Shippori Mincho',serif; }
+  .custom-ratio-wrap span.lbl { font-size:10px; color:var(--muted); letter-spacing:1px; }
+
+  hr.divider { border:none; border-top:1px solid var(--border); margin:20px 0; }
+
+  .result-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  .result-box { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:14px 12px; text-align:center; }
+  .result-box.highlight { border-color:var(--gold); background:rgba(201,168,76,.07); }
+  .result-box .r-label { font-size:9px; letter-spacing:2px; color:var(--muted); margin-bottom:7px; }
+  .result-box .r-value { font-family:'Shippori Mincho',serif; font-size:30px; color:var(--cream); line-height:1; }
+  .result-box.highlight .r-value { color:var(--gold-light); }
+  .result-box .r-unit { font-size:12px; color:var(--muted); margin-left:2px; }
+  .total-box { background:linear-gradient(135deg,rgba(201,168,76,.12),rgba(201,168,76,.04)); border:1px solid var(--gold-dim); border-radius:10px; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; }
+  .total-box .t-label { font-size:10px; letter-spacing:2px; color:var(--gold-dim); }
+  .total-box .t-value { font-family:'Shippori Mincho',serif; font-size:26px; color:var(--gold-light); }
+  .total-box .t-unit { font-size:12px; color:var(--gold-dim); margin-left:2px; }
+
+  .mix-bar-wrap { margin-top:18px; }
+  .mix-bar-label { display:flex; justify-content:space-between; font-size:10px; color:var(--muted); letter-spacing:1px; margin-bottom:5px; }
+  .mix-bar { height:9px; border-radius:99px; overflow:hidden; background:var(--bg); display:flex; }
+  .bar-1 { background:linear-gradient(90deg,var(--accent),#c07040); transition:width .4s cubic-bezier(.4,0,.2,1); border-radius:99px 0 0 99px; }
+  .bar-2 { background:linear-gradient(90deg,#5a8fc4,#4a7ab0); transition:width .4s cubic-bezier(.4,0,.2,1); border-radius:0 99px 99px 0; }
+
+  /* ── BLEND ── */
+  .blend-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+  .blend-header .card-title { margin-bottom:0; }
+  /* per-row mode toggle */
+  .row-mode-toggle { display:flex; background:var(--surface2); border:1px solid var(--border); border-radius:6px; overflow:hidden; flex-shrink:0; }
+  .row-mode-btn { padding:5px 9px; font-size:10px; letter-spacing:.5px; cursor:pointer; border:none; background:transparent; color:var(--muted); font-family:'Noto Sans JP',sans-serif; transition:all .18s; line-height:1; }
+  .row-mode-btn.active { background:var(--surface); color:var(--gold-light); border:1px solid var(--gold-dim); border-radius:5px; margin:1px; }
+
+  .sec-tag { font-size:9px; letter-spacing:2px; color:var(--gold-dim); background:rgba(201,168,76,.1); border:1px solid rgba(122,99,48,.4); border-radius:4px; padding:2px 7px; display:inline-block; margin-bottom:10px; }
+
+  .blend-row { display:flex; align-items:center; gap:8px; padding:11px 12px; background:var(--bg); border:1px solid var(--border); border-radius:10px; margin-bottom:8px; transition:border-color .2s; }
+  .blend-row:focus-within { border-color:rgba(201,168,76,.4); }
+  .color-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+  .color-name { font-size:11px; color:var(--muted); width:36px; flex-shrink:0; }
+  .ratio-iw { position:relative; flex:1; }
+  .ratio-iw input { font-size:20px; padding:8px 34px 8px 12px; }
+  .ratio-iw .unit { font-size:12px; right:10px; }
+  .res-g { font-family:'Shippori Mincho',serif; font-size:22px; color:var(--cream); width:66px; text-align:right; flex-shrink:0; white-space:nowrap; }
+  .res-g span { font-size:10px; color:var(--muted); }
+  .btn-del { background:transparent; border:none; color:#554; cursor:pointer; font-size:17px; padding:0 2px; transition:color .2s; flex-shrink:0; }
+  .btn-del:hover { color:#c07070; }
+
+  .btn-add { width:100%; background:transparent; border:1px dashed var(--border); border-radius:8px; color:var(--muted); padding:10px; cursor:pointer; font-size:12px; font-family:'Noto Sans JP',sans-serif; transition:all .2s; margin-bottom:18px; }
+  .btn-add:hover { border-color:var(--gold-dim); color:var(--cream); }
+
+  .blend-res-row { display:flex; align-items:center; gap:9px; padding:9px 12px; background:var(--bg); border:1px solid var(--border); border-radius:8px; margin-bottom:6px; }
+  .blend-res-row .dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+  .blend-res-row .bname { font-size:11px; color:var(--muted); flex:1; }
+  .blend-res-row .bbar { flex:2; height:5px; background:var(--surface2); border-radius:99px; overflow:hidden; }
+  .blend-res-row .bfill { height:100%; border-radius:99px; transition:width .3s; }
+  .blend-res-row .bgrams { font-family:'Shippori Mincho',serif; font-size:19px; color:var(--cream); width:50px; text-align:right; flex-shrink:0; }
+  .blend-res-row .bgrams span { font-size:10px; color:var(--muted); }
+  .blend-res-row .bpct { font-size:10px; color:var(--muted); width:32px; text-align:right; flex-shrink:0; }
+
+  /* multi */
+  .multi-row { display:flex; gap:8px; align-items:center; margin-bottom:8px; }
+  .multi-row input { flex:1; font-size:18px; padding:11px 44px 11px 14px; }
+  .multi-row .row-label { font-size:10px; color:var(--muted); width:38px; flex-shrink:0; }
+
+  .hint-box { background:var(--surface2); border-radius:8px; padding:11px 14px; font-size:10px; color:var(--muted); line-height:1.9; margin-top:18px; letter-spacing:.5px; }
+  .hint-box b { color:var(--cream); }
+
+  .btn-reset { width:100%; max-width:500px; background:transparent; border:1px solid var(--border); border-radius:var(--radius); color:var(--muted); padding:12px; cursor:pointer; font-size:12px; font-family:'Noto Sans JP',sans-serif; letter-spacing:2px; transition:all .2s; }
+  .btn-reset:hover { border-color:var(--gold-dim); color:var(--cream); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">Porto Hair Salon</div>
+  <h1>カラー剤計算</h1>
+  <p class="subtitle">Color Mixture Calculator</p>
+  <div class="gold-line"></div>
+</header>
+
+<div class="card" style="padding:18px 18px 0;">
+  <div class="tabs">
+    <button class="tab" onclick="switchMode('blend')">1剤ブレンド</button>
+    <button class="tab active" onclick="switchMode('single')">シングル</button>
+    <button class="tab" onclick="switchMode('mix')">複数混合</button>
+    <button class="tab" onclick="switchMode('reverse')">逆算</button>
+  </div>
+</div>
+
+<!-- ══ BLEND ══ -->
+<div id="mode-blend" class="card" style="display:none;">
+  <div class="blend-header">
+    <div class="card-title">▸ 1剤ブレンド計算</div>
+  </div>
+
+  <div class="sec-tag">STEP 1 ／ 1剤の目標量</div>
+  <div class="input-wrap">
+    <label>1剤 合計グラム</label>
+    <input type="number" id="bl-target" placeholder="例）60" min="0" step="1" oninput="calcBlend()">
+    <span class="unit">g</span>
+  </div>
+
+  <div class="sec-tag">STEP 2 ／ 各色の配合</div>
+  <div id="blend-rows"></div>
+  <button class="btn-add" onclick="addBlendRow()">＋ カラーを追加</button>
+
+  <div class="sec-tag">STEP 3 ／ 2剤（オキシ）比率</div>
+  <span class="ratio-label">1剤 : 2剤</span>
+  <div class="ratios" id="bl-ratios">
+    <button class="ratio-btn active" data-ratio="1" onclick="selectBlRatio(this,1)">1 : 1<small>等倍</small></button>
+    <button class="ratio-btn" data-ratio="1.5" onclick="selectBlRatio(this,1.5)">1 : 1.5<small></small></button>
+    <button class="ratio-btn" data-ratio="2" onclick="selectBlRatio(this,2)">1 : 2<small>ダブル</small></button>
+    <button class="ratio-btn" data-ratio="0.5" onclick="selectBlRatio(this,0.5)">2 : 1<small>1剤多め</small></button>
+    <button class="ratio-btn" data-ratio="3" onclick="selectBlRatio(this,3)">1 : 3<small>トリプル</small></button>
+  </div>
+
+  <hr class="divider">
+  <div id="blend-result-rows"></div>
+
+  <div class="result-grid">
+    <div class="result-box">
+      <div class="r-label">1剤 合計</div>
+      <div class="r-value" id="bl-sum1">—<span class="r-unit"></span></div>
+    </div>
+    <div class="result-box highlight">
+      <div class="r-label">2剤（オキシ）</div>
+      <div class="r-value" id="bl-oxy">—<span class="r-unit"></span></div>
+    </div>
+  </div>
+  <div class="total-box" style="margin-top:10px;">
+    <span class="t-label">全体合計</span>
+    <span class="t-value" id="bl-total">—<span class="t-unit"></span></span>
+  </div>
+</div>
+
+<!-- ══ SINGLE ══ -->
+<div id="mode-single" class="card">
+  <div class="card-title">▸ 1剤 → 2剤 計算</div>
+  <div class="input-wrap">
+    <label>1剤（グラム）</label>
+    <input type="number" id="s-agent1" placeholder="0" min="0" step="1" oninput="calcSingle()">
+    <span class="unit">g</span>
+  </div>
+  <span class="ratio-label">混合比率 ／ 1剤 : 2剤</span>
+  <div class="ratios">
+    <button class="ratio-btn active" data-ratio="1" onclick="selectRatio(this,1)">1 : 1<small>等倍</small></button>
+    <button class="ratio-btn" data-ratio="1.5" onclick="selectRatio(this,1.5)">1 : 1.5<small></small></button>
+    <button class="ratio-btn" data-ratio="2" onclick="selectRatio(this,2)">1 : 2<small>ダブル</small></button>
+    <button class="ratio-btn" data-ratio="0.5" onclick="selectRatio(this,0.5)">2 : 1<small>1剤多め</small></button>
+    <button class="ratio-btn" data-ratio="3" onclick="selectRatio(this,3)">1 : 3<small>トリプル</small></button>
+    <button class="ratio-btn" data-ratio="custom" onclick="selectRatio(this,'custom')">カスタム<small>任意入力</small></button>
+  </div>
+  <div class="custom-ratio-wrap" id="custom-ratio-wrap">
+    <span class="lbl">1剤</span>
+    <input type="number" id="cr-a" value="1" min="0.1" step="0.1" style="width:66px;font-size:17px;padding:8px 10px;text-align:center;" oninput="calcSingle()">
+    <span class="custom-sep">:</span>
+    <input type="number" id="cr-b" value="1" min="0.1" step="0.1" style="width:66px;font-size:17px;padding:8px 10px;text-align:center;" oninput="calcSingle()">
+    <span class="lbl">2剤</span>
+  </div>
+  <hr class="divider">
+  <div class="result-grid">
+    <div class="result-box">
+      <div class="r-label">1剤</div>
+      <div class="r-value" id="r-agent1">—<span class="r-unit"></span></div>
+    </div>
+    <div class="result-box highlight">
+      <div class="r-label">2剤（オキシ）</div>
+      <div class="r-value" id="r-agent2">—<span class="r-unit"></span></div>
+    </div>
+  </div>
+  <div class="total-box">
+    <span class="t-label">合計</span>
+    <span class="t-value" id="r-total">—<span class="t-unit"></span></span>
+  </div>
+  <div class="mix-bar-wrap" id="bar-wrap" style="display:none;">
+    <div class="mix-bar-label"><span>■ 1剤</span><span>■ 2剤（オキシ）</span></div>
+    <div class="mix-bar">
+      <div class="bar-1" id="bar1" style="width:50%"></div>
+      <div class="bar-2" id="bar2" style="width:50%"></div>
+    </div>
+  </div>
+  <div class="hint-box">
+    <b>よく使う比率</b><br>
+    等倍 (1:1) → ハイライト・ライトナー系<br>
+    1:1.5 → 一般的なファッションカラー<br>
+    1:2 → ブリーチ・ハイリフト系
+  </div>
+</div>
+
+<!-- ══ MULTI MIX ══ -->
+<div id="mode-mix" class="card" style="display:none;">
+  <div class="card-title">▸ 複数色 混合計算</div>
+  <span class="ratio-label">混合比率 ／ 1剤合計 : 2剤</span>
+  <div class="ratios" id="mix-ratios">
+    <button class="ratio-btn active" data-ratio="1" onclick="selectMixRatio(this,1)">1 : 1<small>等倍</small></button>
+    <button class="ratio-btn" data-ratio="1.5" onclick="selectMixRatio(this,1.5)">1 : 1.5<small></small></button>
+    <button class="ratio-btn" data-ratio="2" onclick="selectMixRatio(this,2)">1 : 2<small>ダブル</small></button>
+    <button class="ratio-btn" data-ratio="0.5" onclick="selectMixRatio(this,0.5)">2 : 1<small>1剤多め</small></button>
+    <button class="ratio-btn" data-ratio="3" onclick="selectMixRatio(this,3)">1 : 3<small>トリプル</small></button>
+  </div>
+  <hr class="divider" style="margin:14px 0 18px;">
+  <div id="mix-rows"></div>
+  <button class="btn-add" onclick="addMixRow()">＋ カラーを追加</button>
+  <div class="result-grid">
+    <div class="result-box">
+      <div class="r-label">1剤 合計</div>
+      <div class="r-value" id="mx-sum1">—<span class="r-unit"></span></div>
+    </div>
+    <div class="result-box highlight">
+      <div class="r-label">2剤（オキシ）</div>
+      <div class="r-value" id="mx-oxy">—<span class="r-unit"></span></div>
+    </div>
+  </div>
+  <div class="total-box" style="margin-top:10px;">
+    <span class="t-label">合計</span>
+    <span class="t-value" id="mx-total">—<span class="t-unit"></span></span>
+  </div>
+</div>
+
+<!-- ══ REVERSE ══ -->
+<div id="mode-reverse" class="card" style="display:none;">
+  <div class="card-title">▸ 合計量から逆算</div>
+  <div class="input-wrap">
+    <label>合計グラム数</label>
+    <input type="number" id="rv-total" placeholder="0" min="0" step="1" oninput="calcReverse()">
+    <span class="unit">g</span>
+  </div>
+  <span class="ratio-label">混合比率 ／ 1剤 : 2剤</span>
+  <div class="ratios" id="rv-ratios">
+    <button class="ratio-btn active" data-ratio="1" onclick="selectRvRatio(this,1)">1 : 1<small>等倍</small></button>
+    <button class="ratio-btn" data-ratio="1.5" onclick="selectRvRatio(this,1.5)">1 : 1.5<small></small></button>
+    <button class="ratio-btn" data-ratio="2" onclick="selectRvRatio(this,2)">1 : 2<small>ダブル</small></button>
+    <button class="ratio-btn" data-ratio="0.5" onclick="selectRvRatio(this,0.5)">2 : 1<small>1剤多め</small></button>
+    <button class="ratio-btn" data-ratio="3" onclick="selectRvRatio(this,3)">1 : 3<small>トリプル</small></button>
+  </div>
+  <hr class="divider">
+  <div class="result-grid">
+    <div class="result-box">
+      <div class="r-label">1剤</div>
+      <div class="r-value" id="rv-a1">—<span class="r-unit"></span></div>
+    </div>
+    <div class="result-box highlight">
+      <div class="r-label">2剤（オキシ）</div>
+      <div class="r-value" id="rv-a2">—<span class="r-unit"></span></div>
+    </div>
+  </div>
+  <div class="hint-box">
+    <b>使い方</b><br>
+    使いたい合計量から 1剤・2剤を逆算します。<br>
+    例）合計60g、1:2 → 1剤 20g ／ 2剤 40g
+  </div>
+</div>
+
+<button class="btn-reset" onclick="resetAll()">リセット</button>
+
+<script>
+  const COLORS=['#c07040','#7ab87a','#5a8fc4','#c4a05a','#a07ac4','#c45a7a','#5ac4b8'];
+  let sRatio=1,mixRatio=1,rvRatio=1,blRatio=1;
+  let blRows=[],mixRows=[];
+
+  function switchMode(m){
+    ['blend','single','mix','reverse'].forEach(id=>{
+      document.getElementById('mode-'+id).style.display=id===m?'block':'none';
+    });
+    document.querySelectorAll('.tabs .tab').forEach((t,i)=>{
+      t.classList.toggle('active',['blend','single','mix','reverse'][i]===m);
+    });
+    if(m==='mix'&&mixRows.length===0){addMixRow();addMixRow();}
+    if(m==='blend'&&blRows.length===0){addBlendRow();addBlendRow();}
+  }
+
+  /* ── BLEND ── */
+
+  function addBlendRow(){
+    const idx=blRows.length;
+    const id='br-'+Date.now()+'-'+idx;
+    blRows.push({id, mode:'ratio'}); // mode: 'ratio' | 'pct'
+    const color=COLORS[idx%COLORS.length];
+    const wrap=document.getElementById('blend-rows');
+    const row=document.createElement('div');
+    row.className='blend-row'; row.id=id;
+    row.innerHTML=
+      `<div class="color-dot" style="background:${color}" data-color="${color}"></div>`+
+      `<span class="color-name">色 ${idx+1}</span>`+
+      `<div class="ratio-iw">`+
+        `<input type="number" placeholder="1" min="0" step="0.1" oninput="calcBlend()">`+
+        `<span class="unit"></span>`+
+      `</div>`+
+      `<div class="row-mode-toggle">`+
+        `<button class="row-mode-btn active" onclick="setRowMode('${id}','ratio',this)">比率</button>`+
+        `<button class="row-mode-btn" onclick="setRowMode('${id}','pct',this)">%</button>`+
+      `</div>`+
+      `<div class="res-g" id="${id}-g">—</div>`+
+      `<button class="btn-del" onclick="delBlendRow('${id}')">✕</button>`;
+    wrap.appendChild(row);
+    calcBlend();
+  }
+
+  function setRowMode(id, mode, btn){
+    const entry = blRows.find(r=>r.id===id);
+    if(!entry) return;
+    entry.mode = mode;
+    // toggle active button
+    const toggleWrap = btn.closest('.row-mode-toggle');
+    toggleWrap.querySelectorAll('.row-mode-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    // update unit label & placeholder
+    const row = document.getElementById(id);
+    const unit = row.querySelector('.unit');
+    const input = row.querySelector('input');
+    if(mode==='pct'){
+      unit.textContent='%';
+      input.placeholder='0';
+      input.step='1';
+    } else {
+      unit.textContent='';
+      input.placeholder='1';
+      input.step='0.1';
+    }
+    calcBlend();
+  }
+
+  function delBlendRow(id){
+    if(blRows.length<=1)return;
+    blRows=blRows.filter(r=>r.id!==id);
+    document.getElementById(id).remove();
+    calcBlend();
+  }
+
+  function selectBlRatio(btn,val){
+    document.querySelectorAll('#bl-ratios .ratio-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active'); blRatio=val; calcBlend();
+  }
+
+  function calcBlend(){
+    const target=parseFloat(document.getElementById('bl-target').value)||0;
+    const rows=blRows.map(entry=>{
+      const el=document.getElementById(entry.id); if(!el)return null;
+      return{id:entry.id, mode:entry.mode,
+             val:parseFloat(el.querySelector('input').value)||0,
+             color:el.querySelector('.color-dot').dataset.color,
+             name:el.querySelector('.color-name').textContent};
+    }).filter(Boolean);
+
+    // Step1: % rows → fixed grams from target
+    const pctRows   = rows.filter(r=>r.mode==='pct');
+    const ratioRows = rows.filter(r=>r.mode==='ratio');
+    const pctGTotal = pctRows.reduce((a,r)=>a+(target*(r.val/100)),0);
+    const remaining = Math.max(0, target - pctGTotal);
+    const ratioSum  = ratioRows.reduce((a,r)=>a+r.val,0);
+
+    const results = rows.map(r=>{
+      let g=0;
+      if(r.mode==='pct'){
+        g = target*(r.val/100);
+      } else {
+        g = ratioSum>0 ? remaining*(r.val/ratioSum) : 0;
+      }
+      return {...r, g, ratio: target>0 ? g/target : 0};
+    });
+
+    const hasInput = rows.some(r=>r.val>0);
+    results.forEach(r=>{
+      const el=document.getElementById(r.id+'-g');
+      if(el) el.innerHTML=target>0&&hasInput?`${fmt(r.g)}<span>g</span>`:'—';
+    });
+
+    const resWrap=document.getElementById('blend-result-rows');
+    resWrap.innerHTML='';
+    if(target>0&&hasInput){
+      results.forEach(r=>{
+        const pct=(r.ratio*100).toFixed(0);
+        const d=document.createElement('div'); d.className='blend-res-row';
+        d.innerHTML=
+          `<div class="dot" style="background:${r.color}"></div>`+
+          `<div class="bname">${r.name}</div>`+
+          `<div class="bbar"><div class="bfill" style="width:${pct}%;background:${r.color}"></div></div>`+
+          `<div class="bgrams">${fmt(r.g)}<span>g</span></div>`+
+          `<div class="bpct">${pct}%</div>`;
+        resWrap.appendChild(d);
+      });
+    }
+
+    const sum1=results.reduce((a,r)=>a+r.g,0);
+    const oxy=sum1*blRatio; const total=sum1+oxy;
+    document.getElementById('bl-sum1').innerHTML=sum1>0?`${fmt(sum1)}<span class="r-unit">g</span>`:'—';
+    document.getElementById('bl-oxy').innerHTML=sum1>0?`${fmt(oxy)}<span class="r-unit">g</span>`:'—';
+    document.getElementById('bl-total').innerHTML=sum1>0?`${fmt(total)}<span class="t-unit">g</span>`:'—';
+  }
+
+  /* ── SINGLE ── */
+  function selectRatio(btn,val){
+    document.querySelectorAll('#mode-single .ratio-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active'); sRatio=val;
+    document.getElementById('custom-ratio-wrap').classList.toggle('show',val==='custom');
+    calcSingle();
+  }
+  function calcSingle(){
+    const v=parseFloat(document.getElementById('s-agent1').value)||0;
+    let ratio=sRatio==='custom'?(parseFloat(document.getElementById('cr-b').value)||1)/(parseFloat(document.getElementById('cr-a').value)||1):sRatio;
+    const oxy=v*ratio,total=v+oxy;
+    document.getElementById('r-agent1').innerHTML=v?`${fmt(v)}<span class="r-unit">g</span>`:'—';
+    document.getElementById('r-agent2').innerHTML=v?`${fmt(oxy)}<span class="r-unit">g</span>`:'—';
+    document.getElementById('r-total').innerHTML=v?`${fmt(total)}<span class="t-unit">g</span>`:'—';
+    const bw=document.getElementById('bar-wrap');
+    if(v){bw.style.display='block';const p=(v/total*100).toFixed(1);document.getElementById('bar1').style.width=p+'%';document.getElementById('bar2').style.width=(100-p)+'%';}
+    else bw.style.display='none';
+  }
+
+  /* ── MULTI MIX ── */
+  function selectMixRatio(btn,val){document.querySelectorAll('#mix-ratios .ratio-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');mixRatio=val;calcMix();}
+  function addMixRow(){
+    const idx=mixRows.length,id='mr-'+Date.now()+'-'+idx;
+    mixRows.push(id);
+    const c=COLORS[idx%COLORS.length];
+    const wrap=document.getElementById('mix-rows');
+    const row=document.createElement('div');row.className='multi-row';row.id=id;
+    row.innerHTML=`<div class="color-dot" style="background:${c}"></div><span class="row-label">色 ${idx+1}</span><div class="input-wrap" style="flex:1;margin:0;"><input type="number" placeholder="0" min="0" step="1" oninput="calcMix()" style="font-size:18px;padding:11px 44px 11px 14px;"><span class="unit">g</span></div><button class="btn-del" onclick="delMixRow('${id}')">✕</button>`;
+    wrap.appendChild(row);calcMix();
+  }
+  function delMixRow(id){if(mixRows.length<=1)return;mixRows=mixRows.filter(r=>r!==id);document.getElementById(id).remove();calcMix();}
+  function calcMix(){let s=0;document.querySelectorAll('#mix-rows input').forEach(i=>s+=parseFloat(i.value)||0);const o=s*mixRatio,t=s+o;document.getElementById('mx-sum1').innerHTML=s?`${fmt(s)}<span class="r-unit">g</span>`:'—';document.getElementById('mx-oxy').innerHTML=s?`${fmt(o)}<span class="r-unit">g</span>`:'—';document.getElementById('mx-total').innerHTML=s?`${fmt(t)}<span class="t-unit">g</span>`:'—';}
+
+  /* ── REVERSE ── */
+  function selectRvRatio(btn,val){document.querySelectorAll('#rv-ratios .ratio-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');rvRatio=val;calcReverse();}
+  function calcReverse(){const t=parseFloat(document.getElementById('rv-total').value)||0;const a1=t/(1+rvRatio);document.getElementById('rv-a1').innerHTML=t?`${fmt(a1)}<span class="r-unit">g</span>`:'—';document.getElementById('rv-a2').innerHTML=t?`${fmt(t-a1)}<span class="r-unit">g</span>`:'—';}
+
+  function fmt(n){return Number.isInteger(n)?n:parseFloat(n.toFixed(1));}
+  function resetAll(){document.querySelectorAll('input[type=number]').forEach(i=>i.value='');calcSingle();calcReverse();calcMix();calcBlend();document.getElementById('bar-wrap').style.display='none';}
+
+  switchMode('blend');
+</script>
+</body>
+</html>
